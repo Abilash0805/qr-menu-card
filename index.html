@@ -190,7 +190,7 @@ h1{
     if (url) { btn.href = url; if (subText) $(sub).textContent = subText; return; }
     btn.classList.add("unset"); btn.removeAttribute("target"); btn.href = "#";
     $(sub).textContent = "Link not added yet";
-    btn.addEventListener("click", e => { e.preventDefault(); toast("Staff: add this link in Admin → Restaurant"); });
+    btn.addEventListener("click", e => { e.preventDefault(); toast("Staff: add this link in Admin → Restaurant & links"); });
   }
   wire($("#instaBtn"), insta?.url, "#instaSub", insta ? insta.handle : "");
   wire($("#reviewBtn"), review, "#reviewSub", "");
