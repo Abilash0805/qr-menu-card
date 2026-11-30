@@ -60,6 +60,8 @@ body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 var(--sans);
 }
 .card .hotel{font-size:7.4pt;letter-spacing:.24em;text-transform:uppercase;font-weight:600;margin-top:2mm;opacity:.8}
 .card .mark{width:9mm;height:9mm;margin:4mm 0 1mm;color:var(--c-accent,#a8462a)}
+.card .logo{display:block;max-width:34mm;max-height:16mm;object-fit:contain;margin:3.5mm 0 1.5mm}
+.theme-forest .card .logo,.theme-ink .card .logo{background:#f6f0e4;padding:1.6mm 2.4mm;border-radius:1.6mm}
 .card .name{font-family:var(--serif);font-weight:400;font-size:34pt;line-height:1;letter-spacing:-.01em;font-variation-settings:"opsz" 144,"SOFT" 50}
 .card .tag{font-family:var(--serif);font-style:italic;font-size:10pt;opacity:.8;margin-top:1.5mm}
 .card .qrwrap{
@@ -143,9 +145,9 @@ body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 var(--sans);
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="menu-data.js"></script>
-<script src="backend.js"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="menu-data.js?v=20261130a"></script>
+<script src="backend.js?v=20261130a"></script>
 <script>
 (async () => {
   const { venue } = await window.Backend.loadMenu().catch(() => window.MENU);
@@ -160,7 +162,9 @@ body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 var(--sans);
   $("#to").value = saved.to || 12;
   let theme = saved.theme || "ivory";
 
-  const mark = `<svg class="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  const logo = window.Backend.logoSrc(venue);
+  window.Backend.setFavicon(venue);
+  const mark = logo ? `<img class="logo" src="${logo}" alt="">` : `<svg class="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
     <path d="M6 30c6-5 12-5 18 0s12 5 18 0"/><path d="M6 37c6-5 12-5 18 0s12 5 18 0"/>
     <path d="M24 6c-5 6-5 13 0 19 5-6 5-13 0-19Z"/><path d="M24 25V12"/></svg>`;
 

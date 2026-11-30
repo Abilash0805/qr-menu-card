@@ -198,6 +198,18 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
 .dsec h3{margin:0;font-family:var(--serif);font-weight:500;font-size:19px;color:var(--ink)}
 .dsec p{margin:2px 0 0;font-size:13px;color:var(--ink-3)}
 .dsec a{color:var(--accent);font-weight:600}
+.logo-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo-box{width:120px;height:120px;border-radius:14px;border:1px dashed var(--rule-2);display:grid;place-items:center;flex:none;
+  background:repeating-conic-gradient(var(--sunk) 0 25%, var(--panel) 0 50%) 0 0/16px 16px}
+.logo-box span{font-size:12.5px;color:var(--ink-3);background:var(--panel);padding:2px 6px;border-radius:4px}
+.logo-box img{max-width:100px;max-height:100px;object-fit:contain}
+.logo-box.has{border-style:solid}
+.logo-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:220px}
+.logo-acts label.btn{cursor:pointer}
+.logo-acts .muted{flex-basis:100%;margin:2px 0 0}
+.logo-acts .muted.bad{color:var(--chili)}
+.brand img{height:28px;max-width:90px;object-fit:contain;align-self:center}
+.gate-card .glogo{display:block;max-height:56px;max-width:160px;object-fit:contain;margin-bottom:12px}
 .check{font-size:12.5px;font-weight:500;min-height:18px}
 .check .ok{color:var(--leaf)} .check .bad{color:var(--chili)}
 .check a{color:inherit}
@@ -325,9 +337,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="menu-data.js"></script>
-<script src="backend.js"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="menu-data.js?v=20261130a"></script>
+<script src="backend.js?v=20261130a"></script>
 <script>
 (async () => {
   const $ = s => document.querySelector(s);
@@ -351,7 +363,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
     const staff = session && await B.isStaff();
     if (!staff) {
       $("#gate").hidden = false;
-      try { const m = await B.loadMenu(); $("#gateName").textContent = m.venue.restaurant; } catch {}
+      try {
+        const m = await B.loadMenu(); $("#gateName").textContent = m.venue.restaurant;
+        const src = B.logoSrc(m.venue);
+        if (src) { const i = document.createElement("img"); i.className = "glogo"; i.src = src; i.alt = ""; $("#gateName").before(i); B.setFavicon(m.venue); }
+      } catch {}
       if (session) { $("#gateMsg").textContent = `${session.user.email} isn't on the staff list. Ask the owner to add it, or sign in with another account.`; }
       $("#loginForm").onsubmit = async e => {
         e.preventDefault(); $("#lErr").hidden = true; $("#lBtn").disabled = true; $("#lBtn").textContent = "Signing in…";
@@ -378,6 +394,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
     $("#status").lastElementChild.textContent = dirty ? "Unpublished changes" : "Menu is live";
     $("#publishBtn").disabled = $("#discardBtn").disabled = !dirty;
     $("#brandName").textContent = menu.venue.restaurant || "Menu";
+    const src = B.logoSrc(menu.venue), brand = $(".brand");
+    let bimg = brand.querySelector("img");
+    if (src) { if (!bimg) { bimg = document.createElement("img"); bimg.alt = ""; brand.prepend(bimg); } bimg.src = src; }
+    else bimg?.remove();
+    B.setFavicon(menu.venue);
   }
   let saveT;
   function changed() { clearTimeout(saveT); saveT = setTimeout(status, 200); }
@@ -519,6 +540,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
 
   /* ============ Restaurant details ============ */
   const fields = [
+    ["#", "Logo", "Shown on the opening page, the menu, the printed table cards and the browser tab. PNG with a transparent background looks best."],
+    ["@logo"],
     ["#", "Opening page buttons", `What guests see right after scanning the table QR. Empty buttons show “Link not added yet”. <a href="./?t=01" target="_blank" rel="noopener">Preview opening page ↗</a>`],
     ["links.instagram", "Instagram", "Your handle, e.g. @yourrestaurant"],
     ["links.googleReview", "Google review link", "Google Business Profile → Ask for reviews → copy link"],
@@ -557,11 +580,63 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
   function renderDetails() {
     $("#details").innerHTML = fields.map(([p, l, h, w, area]) => {
       if (p === "#") return `<div class="dsec wide"><h3>${l}</h3>${h ? `<p>${h}</p>` : ""}</div>`;
+      if (p === "@logo") {
+        const src = B.logoSrc(menu.venue);
+        return `<div class="logo-row wide">
+          <div class="logo-box ${src ? "has" : ""}" id="logoBox">${src ? `<img src="${src}" alt="Current logo">` : `<span>No logo yet</span>`}</div>
+          <div class="logo-acts">
+            <label class="btn primary" for="logoFile">${src ? "Replace logo" : "Upload logo"}</label>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+            ${src ? `<button class="btn quiet" id="logoRemove" type="button">Remove</button>` : ""}
+            <p class="muted" id="logoMsg">PNG, JPG, WebP or SVG, up to 5 MB. We shrink it automatically.</p>
+          </div>
+        </div>`;
+      }
       const val = getP(menu.venue, p);
       const input = area ? `<textarea data-p="${p}">${esc(val)}</textarea>` : `<input data-p="${p}" value="${esc(val)}"${p.startsWith("links.") ? ' spellcheck="false" autocomplete="off"' : ""}>`;
       return `<label class="field ${w || ""}">${l}${h ? ` <span class="hint">${h}</span>` : ""}${input}${p.startsWith("links.") ? `<span class="check" data-check="${p}">${checkLink(p, val)}</span>` : ""}</label>`;
     }).join("");
   }
+  /* Logo: shrink in the browser (max 512 px), keep transparency, store inline */
+  function loadImage(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("That file isn't an image we can read.")); };
+      img.src = url;
+    });
+  }
+  async function processLogo(file) {
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new Error("Please choose a PNG, JPG, WebP or SVG image.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("That image is over 5 MB. Please use a smaller one.");
+    const img = await loadImage(file);
+    let w = img.naturalWidth || 512, h = img.naturalHeight || 512;   // SVGs without size get 512
+    if (!w || !h) throw new Error("That image has no size.");
+    const scale = Math.min(1, 512 / Math.max(w, h));
+    w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, w, h);
+    let out = c.toDataURL("image/webp", 0.9);
+    if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/png");   // Safari without WebP encoding
+    for (let q = 0.8; out.length > 400000 && q > 0.3; q -= 0.15) out = c.toDataURL("image/webp", q);
+    if (out.length > 600000) throw new Error("That logo is too detailed to store. Try a simpler or smaller image.");
+    return out;
+  }
+  $("#details").addEventListener("change", async e => {
+    if (e.target.id !== "logoFile" || !e.target.files[0]) return;
+    $("#logoMsg").textContent = "Preparing…";
+    try {
+      menu.venue.logo = await processLogo(e.target.files[0]);
+      renderDetails(); changed();
+      $("#logoMsg").textContent = `Ready (${Math.round(menu.venue.logo.length * 0.75 / 1024)} KB). Press Publish changes to put it live.`;
+    } catch (err) { $("#logoMsg").textContent = err.message; $("#logoMsg").classList.add("bad"); }
+  });
+  $("#details").addEventListener("click", e => {
+    if (e.target.id !== "logoRemove") return;
+    delete menu.venue.logo; renderDetails(); changed();
+    $("#logoMsg").textContent = "Logo removed. Press Publish changes to update every table.";
+  });
+
   $("#details").addEventListener("input", e => {
     const p = e.target.dataset.p; if (!p) return;
     setP(menu.venue, p, e.target.value); changed();

@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero{text-align:center;padding:9vh 0 6vh;opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
 .ready .hero{opacity:1;transform:none}
 .mark{width:46px;height:46px;color:var(--accent);margin-bottom:10px}
+.hero .logo{display:block;margin:0 auto 14px;max-width:150px;max-height:96px;object-fit:contain}
 .eyebrow{font-family:var(--serif);font-style:italic;color:var(--ink-2);font-size:18px;margin:0}
 h1{
   font-family:var(--serif);font-weight:400;font-size:clamp(58px,19vw,88px);line-height:.95;
@@ -144,9 +145,9 @@ h1{
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="menu-data.js"></script>
-<script src="backend.js"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="menu-data.js?v=20261130a"></script>
+<script src="backend.js?v=20261130a"></script>
 <script>
 (async () => {
   const $ = s => document.querySelector(s);
@@ -170,6 +171,8 @@ h1{
 
   document.title = `Welcome — ${v.restaurant || "Menu"}`;
   $("#name").textContent = v.restaurant || "Welcome";
+  window.Backend.showLogo(v, document.querySelector(".mark"));
+  window.Backend.setFavicon(v);
   $("#tagline").textContent = v.tagline || "";
   $("#hours").textContent = v.hours || "";
   $("#place").textContent = [v.hotel, v.city].filter(Boolean).join(" · ");

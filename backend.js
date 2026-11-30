@@ -145,5 +145,32 @@
     async signOut() { if (live) await sb.auth.signOut(); location.reload(); }
   };
 
+  /* ---------------- Logo helpers (shared by all pages) ---------------- */
+  // Only accept small inline raster images produced by the admin uploader.
+  Backend.logoSrc = venue => {
+    const s = venue && venue.logo;
+    return typeof s === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length < 700000 ? s : "";
+  };
+  // Swap the decorative wave mark for the restaurant's logo (or put the mark back).
+  Backend.showLogo = (venue, markEl, cls = "logo") => {
+    if (!markEl) return;
+    const src = Backend.logoSrc(venue);
+    let img = markEl.previousElementSibling?.classList?.contains(cls) ? markEl.previousElementSibling : null;
+    if (src) {
+      if (!img) { img = document.createElement("img"); img.className = cls; img.decoding = "async"; markEl.before(img); }
+      img.src = src; img.alt = (venue.restaurant || "Restaurant") + " logo";
+      markEl.style.display = "none";
+    } else {
+      img?.remove(); markEl.style.display = "";
+    }
+  };
+  Backend.setFavicon = venue => {
+    const src = Backend.logoSrc(venue);
+    let link = document.querySelector('link[rel="icon"]');
+    if (!src) { link?.remove(); return; }
+    if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+    link.href = src;
+  };
+
   window.Backend = Backend;
 })();

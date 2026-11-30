@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 }
 .table-chip[hidden]{display:none}
 .mark{margin:34px auto 6px;width:44px;height:44px;color:var(--accent)}
+.masthead .logo{display:block;margin:30px auto 10px;max-width:130px;max-height:80px;object-fit:contain}
 h1{
   font-family:var(--serif);font-weight:400;font-size:clamp(56px,16vw,84px);
   line-height:.95;margin:0;letter-spacing:-.02em;
@@ -374,9 +375,9 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="menu-data.js"></script>
-<script src="backend.js"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="menu-data.js?v=20261130a"></script>
+<script src="backend.js?v=20261130a"></script>
 <script>
 (async () => {
   const $ = s => document.querySelector(s);
@@ -400,6 +401,8 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
     venue = doc.venue; sections = doc.sections;
     items = new Map(sections.flatMap(s => s.items.map(i => [i.id, { ...i, section: s.title }])));
     document.title = `${venue.restaurant} — Menu`;
+    B.showLogo(venue, document.querySelector(".mark"));
+    B.setFavicon(venue);
     $("#hotel").textContent = [venue.hotel, venue.city].filter(Boolean).join(" · ") || "Digital menu";
     $("#restaurant").textContent = venue.restaurant;
     $("#tagline").textContent = venue.tagline || "";
