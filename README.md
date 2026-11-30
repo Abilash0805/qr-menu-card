@@ -6,7 +6,8 @@ A guest menu that opens when a table's QR code is scanned, an admin page for the
 
 | Page | Who it's for | What it does |
 |---|---|---|
-| `index.html` (`/?t=7`) | Guests | The menu. Reads the table number from the QR link. |
+| `index.html` (`/?t=7`) | Guests | Opening page the QR code lands on: View menu, Instagram, Google review, plus Call / Directions / Wi-Fi when set. Links are set in Admin → Restaurant. |
+| `menu.html` (`?t=7`) | Guests | The menu, ordering and live order tracking. Gets the table number from the opening page. |
 | `admin.html` | Restaurant staff (login) | Live orders board, menu editor with instant publish and sold-out switches, Sales analytics, table QR codes, restaurant details. |
 | `tables.html` | Restaurant staff | Print A6 table cards with QR codes, 4 per A4 sheet. |
 | `config.js` | — | Supabase connection (public anon key). Empty = demo mode. |

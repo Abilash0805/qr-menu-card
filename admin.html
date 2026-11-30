@@ -222,7 +222,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
   <div class="top-inner">
     <div class="brand"><b id="brandName">Menu</b><span>Admin</span></div>
     <span class="status" id="status"><i></i><span>Menu is live</span></span>
-    <a class="btn" href="./?t=01" target="_blank" rel="noopener">
+    <a class="btn" href="menu.html?t=01" target="_blank" rel="noopener">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</a>
     <button class="btn quiet" id="discardBtn" disabled>Discard</button>
     <button class="btn primary" id="publishBtn" disabled>Publish changes</button>
@@ -515,6 +515,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
     ["hotel", "Hotel name", "Optional"], ["city", "City", "Optional"],
     ["hours", "Opening hours", "", "wide"],
     ["wifi.name", "Wi-Fi network", "Leave empty to hide"], ["wifi.password", "Wi-Fi password"],
+    ["links.instagram", "Instagram", "Handle or profile link, e.g. @yourrestaurant"], ["links.googleReview", "Google review link", "From Google Business Profile → Ask for reviews"],
+    ["links.phone", "Phone number", "Shows a Call button"], ["links.maps", "Google Maps link", "Shows a Directions button"],
     ["footnote", "Footer note", "Taxes, service charge, allergy notice", "wide", true]
   ];
   const getP = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
