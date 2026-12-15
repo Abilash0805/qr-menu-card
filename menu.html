@@ -375,9 +375,9 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261130a"></script>
-<script src="menu-data.js?v=20261130a"></script>
-<script src="backend.js?v=20261130a"></script>
+<script src="config.js?v=20261215a"></script>
+<script src="menu-data.js?v=20261215a"></script>
+<script src="backend.js?v=20261215a"></script>
 <script>
 (async () => {
   const $ = s => document.querySelector(s);
@@ -396,7 +396,7 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
   $("#homeLink").href = "./" + (table ? `?t=${encodeURIComponent(table)}` : "");
 
   /* ---- Menu (live from the database, with a local fallback) ---- */
-  let venue, sections, items = new Map(), isDraft = false;
+  let venue, sections, items = new Map(), isDraft = false, offline = false;
   function applyMenu(doc) {
     venue = doc.venue; sections = doc.sections;
     items = new Map(sections.flatMap(s => s.items.map(i => [i.id, { ...i, section: s.title }])));
@@ -419,7 +419,7 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
   }
   async function fetchMenu() {
     try { const d = localStorage.getItem("qrmenu-draft"); if (d) { isDraft = true; return JSON.parse(d); } } catch {}
-    try { return await B.loadMenu(); } catch (e) { console.warn("menu fallback", e); return window.MENU; }
+    try { return await B.loadMenu(); } catch (e) { console.warn("menu fallback", e); offline = B.live; return window.MENU; }
   }
 
   /* ---- Guest's list (per table, this tab) ---- */
@@ -584,7 +584,8 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
       <div class="sum big"><span>Estimated total</span><span>${inr(sum + gst)}${market ? "+" : ""}</span></div>
       <textarea class="knote" id="knote" maxlength="300" placeholder="Note for the kitchen (optional), e.g. less spicy"></textarea>
       <p class="hint">${table ? `Goes straight to the kitchen for table ${table}. You pay at the end of your meal.` : "Scan the QR code on your table to place an order."}${market ? " Market-price dishes are confirmed at the table." : ""}</p>
-      <button class="btn btn-primary full" id="readyBtn" ${table ? "" : "disabled"}>Place order · ${inr(sum)}${market ? "+" : ""}</button>`;
+      ${offline ? `<p class="hint" style="color:var(--chili)">Online ordering is offline right now. Please show this list to your server.</p>` : ""}
+      <button class="btn btn-primary full" id="readyBtn" ${table && !offline ? "" : "disabled"}>Place order · ${inr(sum)}${market ? "+" : ""}</button>`;
     $("#readyBtn").onclick = async e => {
       const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Sending to the kitchen…";
       const lines = Object.entries(list).filter(([id]) => items.has(id)).map(([id, qty]) => ({ id, qty }));
@@ -690,6 +691,7 @@ body:has(.track:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
 
   /* ---- Boot ---- */
   applyMenu(await fetchMenu());
+  if (offline) document.body.insertAdjacentHTML("afterbegin", `<div class="draft-banner">We can't reach our ordering system right now. You can browse the menu and order with your server.</div>`);
   if (isDraft) document.body.insertAdjacentHTML("afterbegin", `<div class="draft-banner">Preview: unpublished changes from the admin page (only you can see this)</div>`);
   else B.onMenuChange(async () => { try { applyMenu(await B.loadMenu()); } catch {} });
   pollNow();

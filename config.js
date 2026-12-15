@@ -9,6 +9,6 @@
   checked functions, nothing else. Never put the service_role key here.
 */
 window.QRMENU_CONFIG = {
-  supabaseUrl: "https://pmnogcmquoyplyiiwvco.supabase.co",
-  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtbm9nY21xdW95cGx5aWl3dmNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYxODAsImV4cCI6MjExMTM1MjE4MH0.ZIUbTYtamDE9ACCliQsMvU3OF_O92gUlWmWK-0snH48"
+  supabaseUrl: "https://glbwaxgzukhxgnvdhnnr.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsYndheGd6dWtoeGdudmRobm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTk4OTcsImV4cCI6MjExMjg5NTg5N30.V152fUWLJd488VHprI4eKBjHifpysVkPHzLa9tMfyxM"
 };

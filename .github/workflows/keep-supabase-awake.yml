@@ -1,0 +1,29 @@
+# Free Supabase projects pause after ~7 days without activity.
+# This reads the public menu every 3 days so the database never goes idle.
+# It uses the same public (anon) key the website already uses: no secrets needed.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"     # 03:17 UTC every 3rd day
+  workflow_dispatch: {}         # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the menu from Supabase
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js | head -1)
+          KEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' config.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js has no Supabase details (demo mode) — nothing to do"; exit 0; fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL/rest/v1/menu?select=id" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "Supabase answered HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase did not answer (HTTP $code). The project may be paused: open the Supabase dashboard and click Restore."
+            exit 1
+          fi

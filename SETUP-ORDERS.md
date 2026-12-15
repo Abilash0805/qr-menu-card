@@ -1,6 +1,6 @@
 # Live mode setup (Supabase)
 
-> **This project is already connected** to the Supabase project `qr-menu-card` (Mumbai). The steps below are for setting up a fresh copy for another restaurant.
+> **This project is already connected** to the Supabase project `qr-menu-card` (Mumbai, project ref glbwaxgzukhxgnvdhnnr). The steps below are for setting up a fresh copy for another restaurant.
 
 # Turning on live orders (about 10 minutes, free)
 
